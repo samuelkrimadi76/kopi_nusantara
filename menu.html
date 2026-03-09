@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kopi Nusantara - Menu Digital</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Additional styles for menu page */
+        .menu-header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 40vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+           
+        }
+
+        .menu-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .menu-description {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 50px;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        .menu-item {
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .menu-item-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--secondary);
+            color: var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .menu-item-badge.sold-out {
+            background: #dc3545;
+            color: white;
+        }
+
+        .menu-item-badge.halal {
+            background: #28a745;
+            color: white;
+            left: 10px;
+            right: auto;
+        }
+
+        .menu-item-info p {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .order-btn {
+            padding: 8px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .order-btn:hover:not(:disabled) {
+            background: var(--accent);
+        }
+
+        .order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .menu-search {
+            max-width: 500px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .menu-search input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .menu-search input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(255,215,0,0.1);
+        }
+
+        .menu-search i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .menu-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            padding: 0 20px;
+        }
+
+        .menu-count {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .menu-sort {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .menu-sort select {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1001;
+            transition: 0.3s;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .cart-sidebar.active {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .cart-header h3 {
+            color: var(--primary);
+        }
+
+        .close-cart {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: 0.3s;
+        }
+
+        .close-cart:hover {
+            color: #dc3545;
+        }
+
+        .cart-items {
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .cart-item-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-info p {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-item-actions button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cart-item-actions button:hover {
+            background: var(--secondary);
+        }
+
+        .cart-total {
+            padding: 20px 0;
+            border-top: 2px solid var(--secondary);
+        }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .cart-total-row.grand-total {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: #25d366;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        .checkout-btn:hover {
+            background: #128C7E;
+        }
+
+        .cart-toggle {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            transition: 0.3s;
+        }
+
+        .cart-toggle:hover {
+            transform: scale(1.1);
+            background: var(--accent);
+        }
+
+        .cart-toggle span {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: var(--primary);
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .menu-highlight {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            padding: 40px 20px;
+            margin: 40px 0;
+            color: white;
+        }
+
+        .menu-highlight h2 {
+            color: white !important;
+        }
+
+        .menu-highlight .menu-items {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .menu-highlight .menu-item {
+            background: white;
+        }
+
+        .nutrition-info {
+            display: flex;
+            gap: 15px;
+            margin: 10px 0;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .nutrition-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rating {
+            color: #ffc107;
+            margin: 5px 0;
+        }
+
+        .rating span {
+            color: #666;
+            margin-left: 5px;
+            font-size: 0.8rem;
+        }
+
+        .category-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--secondary);
+            color: var(--primary);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .menu-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="logo">Kopi <span>Nusantara</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="menu.html" class="active">Menu</a></li>
+            <li><a href="galeri.html">Galeri</a></li>
+            <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+    </nav>
+
+    <!-- Menu Header -->
+    <div class="menu-header">
+        <div>
+            <h1>Menu Digital</h1>
+            <p>Jelajahi berbagai pilihan menu terbaik kami</p>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Keranjang Pesanan</h3>
+            <span class="close-cart" onclick="toggleCart()">&times;</span>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically added here -->
+            <p style="text-align: center; color: #999;">Keranjang masih kosong</p>
+        </div>
+        <div class="cart-total">
+            <div class="cart-total-row">
+                <span>Subtotal</span>
+                <span id="subtotal">Rp 0</span>
+            </div>
+            <div class="cart-total-row">
+                <span>Pajak (10%)</span>
+                <span id="tax">Rp 0</span>
+            </div>
+            <div class="cart-total-row grand-total">
+                <span>Total</span>
+                <span id="total">Rp 0</span>
+            </div>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">
+            <i class="fab fa-whatsapp"></i> Checkout via WhatsApp
+        </button>
+    </div>
+
+    <!-- Cart Toggle Button -->
+    <div class="cart-toggle" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+    </div>
+
+    <!-- Menu Section -->
+    <section class="menu" style="padding-top: 50px;">
+        <div class="menu-description">
+            <p>Semua minuman kami dibuat dari biji kopi pilihan terbaik dari berbagai daerah di Indonesia. Nikmati cita rasa autentik Nusantara dalam setiap tegukan.</p>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="menu-search">
+            <input type="text" id="searchInput" placeholder="Cari menu..." onkeyup="searchMenu()">
+            <i class="fas fa-search"></i>
+        </div>
+
+        <!-- Menu Stats and Sort -->
+        <div class="menu-stats">
+            <div class="menu-count">
+                Menampilkan <span id="visibleCount">15</span> dari <span id="totalCount">15</span> menu
+            </div>
+            <div class="menu-sort">
+                <label for="sort">Urutkan:</label>
+                <select id="sort" onchange="sortMenu()">
+                    <option value="default">Default</option>
+                    <option value="price-asc">Harga Terendah</option>
+                    <option value="price-desc">Harga Tertinggi</option>
+                    <option value="name-asc">Nama A-Z</option>
+                    <option value="name-desc">Nama Z-A</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Menu Categories -->
+        <div class="menu-categories">
+            <button class="category-btn active" onclick="filterMenu('all')">Semua</button>
+            <button class="category-btn" onclick="filterMenu('kopi')"><span class="category-icon"><i class="fas fa-coffee"></i></span> Kopi</button>
+            <button class="category-btn" onclick="filterMenu('non-kopi')"><span class="category-icon"><i class="fas fa-mug-hot"></i></span> Non Kopi</button>
+            <button class="category-btn" onclick="filterMenu('makanan')"><span class="category-icon"><i class="fas fa-utensils"></i></span> Makanan</button>
+            <button class="category-btn" onclick="filterMenu('dessert')"><span class="category-icon"><i class="fas fa-cake"></i></span> Dessert</button>
+        </div>
+
+        <!-- Menu Items -->
+        <div class="menu-items" id="menuItems">
+            <!-- Kopi Khas -->
+            <div class="menu-item" data-category="kopi" data-price="35000" data-name="Kopi Arabika Gayo" data-id="1">
+                <div class="menu-item-badge">Best Seller</div>
+                <div class="menu-item-badge halal">Halal</div>
+                <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?ixlib=rb-4.0.3&auto=format&fit=crop&w=2069&q=80" alt="Kopi Arabika Gayo">
+                <div class="menu-item-info">
+                    <h3>Kopi Arabika Gayo</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span>(128 reviews)</span>
+                    </div>
+                    <p>Kopi specialty dari Aceh dengan rasa earthy, full body, dan aftertaste manis</p>
+                    <div class="nutrition-info">
+                        <span><i class="fas fa-fire"></i> 5 kcal</span>
+                        <span><i class="fas fa-mug-hot"></i> Medium Roast</span>
+                    </div>
+                    <div class="menu-item-footer">
+                        <div class="price">Rp 35.000</div>
+                        <button class="order-btn" onclick="addToCart(1, 'Kopi Arabika Gayo', 35000)">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item" data-category="kopi" data-price="30000" data-name="Kopi Robusta Temanggung" data-id="2">
+                <div class="menu-item-badge halal">Halal</div>
+                <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1974&q=80" alt="Kopi Robusta Temanggung">
+                <div class="menu-item-info">
+                    <h3>Kopi Robusta Temanggung</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <span>(95 reviews)</span>
+                    </div>
+                    <p>Kopi robusta berkualitas dengan rasa kuat dan kadar kafein tinggi</p>
+                    <div class="nutrition-info">
+                        <span><i class="fas fa-fire"></i> 7 kcal</span>
+                        <span><i class="fas fa-mug-hot"></i> Dark Roast</span>
+                    </div>
+                    <div class="menu-item-footer">
+                        <div class="price">Rp 30.000</div>
+                        <button class="order-btn" onclick="addToCart(2, 'Kopi Robusta Temanggung', 30000)">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item" data-category="kopi" data-price="150000" data-name="Kopi Luwak Premium" data-id="3">
+                <div class="menu-item-badge">Premium</div>
+                <div class="menu-item-badge halal">Halal</div>
+                <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Kopi Luwak">
+                <div class="menu-item-info">
+                    <h3>Kopi Luwak Premium</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <span>(67 reviews)</span>
+                    </div>
+                    <p>Kopi paling eksklusif dengan proses fermentasi alami yang unik</p>
+                    <div class="nutrition-info">
+                        <span><i class="fas fa-fire"></i> 5 kcal</span>
+                        <span><i class="fas fa-mug-hot"></i> Light Roast</span>
+                    </div>
+                    <div class="menu-item-footer">
+                        <div class="price">Rp 150.000</div>
+                        <button class="order-btn" onclick="addToCart(3, 'Kopi Luwak Premium', 150000)">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Non Kopi -->
+            <div class="menu-item" data-category="non-kopi" data-price="32000" data-name="Matcha Latte" data-id="4">
+                <div class="menu-item-badge halal">Halal</div>
+                <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1974&q=80" alt="Matcha Latte">
+                <div class="menu-item-info">
+                    <h3>Matcha Latte</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span>(89 reviews)</span>
+                    </div>
+                    <p>Matcha premium asli Jepang dipadukan dengan susu segar</p>
+                    <div class="nutrition-info">
+                        <span><i class="fas fa-fire"></i> 120 kcal</span>
+                        <span><i class="fas fa-temperature-high"></i> Hot/Iced</span>
+                    </div>
+                    <div class="menu-item-footer">
+                        <div class="price">Rp 32.000</div>
+                        <button class="order-btn" onclick="addToCart(4, 'Matcha Latte', 32000)">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Makanan -->
+            <div class="menu-item" data-category="makanan" data-price="45000" data-name="Nasi Goreng Kopi" data-id="5">
+                <div class="menu-item-badge">Signature</div>
+                <div class="menu-item-badge halal">Halal</div>
+                <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1974&q=80" alt="Nasi Goreng">
+                <div class="menu-item-info">
+                    <h3>Nasi Goreng Kopi</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <span>(156 reviews)</span>
+                    </div>
+                    <p>Nasi goreng special dengan sentuhan kopi dan bumbu rempah</p>
+                    <div class="nutrition-info">
+                        <span><i class="fas fa-fire"></i> 450 kcal</span>
+                        <span><i class="fas fa-clock"></i> 15-20 min</span>
+                    </div>
+                    <div class="menu-item-footer">
+                        <div class="price">Rp 45.000</div>
+                        <button class="order-btn" onclick="addToCart(5, 'Nasi Goreng Kopi', 45000)">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dessert -->
+            <div class="menu-item" data-category="dessert" data-price="40000" data-name="Cheesecake" data-id="6">
+                <div class="menu-item-badge">New</div>
+                <div class="menu-item-badge halal">Halal</div>
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1964&q=80" alt="Cheesecake">
+                <div class="menu-item-info">
+                    <h3>Cheesecake</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span>(78 reviews)</span>
+                    </div>
+                    <p>New York style cheesecake dengan topping berry segar</p>
+                    <div class="nutrition-info">
+                        <span><i class="fas fa-fire"></i> 320 kcal</span>
+                        <span><i class="fas fa-cookie"></i> Creamy</span>
+                    </div>
+                    <div class="menu-item-footer">
+                        <div class="price">Rp 40.000</div>
+                        <button class="order-btn" onclick="addToCart(6, 'Cheesecake', 40000)">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Highlight Section -->
+    <section class="menu-highlight">
+        <h2 style="text-align: center; margin-bottom: 40px;">Menu Rekomendasi</h2>
+        <div class="menu-items">
+            <div class="menu-item">
+                <div class="menu-item-badge">Chef Recomended</div>
+                <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?ixlib=rb-4.0.3&auto=format&fit=crop&w=2069&q=80" alt="Kopi Spesial">
+                <div class="menu-item-info">
+                    <h3>Kopi Nusantara Blend</h3>
+                    <p>Campuran spesial biji kopi dari 5 daerah terbaik Indonesia</p>
+                    <div class="price">Rp 55.000</div>
+                    <button class="order-btn" onclick="addToCart(7, 'Kopi Nusantara Blend', 55000)">Pesan Sekarang</button>
+                </div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1974&q=80" alt="Kopi Spesial">
+                <div class="menu-item-info">
+                    <h3>Kopi Tubruk Spesial</h3>
+                    <p>Kopi tradisional dengan rasa autentik dan gula aren asli</p>
+                    <div class="price">Rp 25.000</div>
+                    <button class="order-btn" onclick="addToCart(8, 'Kopi Tubruk Spesial', 25000)">Pesan Sekarang</button>
+                </div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1964&q=80" alt="Dessert">
+                <div class="menu-item-info">
+                    <h3>Pisang Goreng Kopi</h3>
+                    <p>Pisang goreng dengan taburan kopi dan saus karamel</p>
+                    <div class="price">Rp 32.000</div>
+                    <button class="order-btn" onclick="addToCart(9, 'Pisang Goreng Kopi', 32000)">Pesan Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Kopi Nusantara</h3>
+                <p>Nikmati pengalaman kopi terbaik dengan cita rasa autentik Nusantara dalam suasana modern yang nyaman.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Jam Operasional</h3>
+                <ul>
+                    <li>Senin - Jumat: 08.00 - 22.00</li>
+                    <li>Sabtu: 09.00 - 23.00</li>
+                    <li>Minggu: 09.00 - 21.00</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Link Cepat</h3>
+                <ul>
+                    <li><a href="index.html">Beranda</a></li>
+                    <li><a href="menu.html">Menu</a></li>
+                    <li><a href="galeri.html">Galeri</a></li>
+                    <li><a href="kontak.html">Kontak</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Kontak</h3>
+                <ul>
+                    <li><i class="fas fa-phone"></i> (021) 1234-5678</li>
+                    <li><i class="fas fa-envelope"></i> info@kopinusantara.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Jl. Sudirman No. 123, Jakarta</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Kopi Nusantara. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Float Button -->
+    <a href="https://wa.me/6281234567890?text=Halo%20Kopi%20Nusantara%2C%20saya%20ingin%20memesan" class="wa-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- JavaScript -->
+    <script src="js/script.js"></script>
+    <script>
+        // Cart functionality
+        let cart = [];
+        let cartCount = 0;
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('active');
+        }
+
+        function addToCart(id, name, price) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: id,
+                    name: name,
+                    price: price,
+                    quantity: 1
+                });
+            }
+            
+            cartCount++;
+            updateCart();
+            showNotification(name + ' ditambahkan ke keranjang');
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCountSpan = document.getElementById('cartCount');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #999;">Keranjang masih kosong</p>';
+            } else {
+                let html = '';
+                cart.forEach(item => {
+                    html += `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <h4>${item.name}</h4>
+                                <p>Rp ${(item.price * item.quantity).toLocaleString('id-ID')}</p>
+                            </div>
+                            <div class="cart-item-actions">
+                                <button onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)">+</button>
+                                <button onclick="removeFromCart(${item.id})" style="color: #dc3545;"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+                cartItems.innerHTML = html;
+            }
+            
+            cartCountSpan.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            updateTotals();
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        function updateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+            
+            document.getElementById('subtotal').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+            document.getElementById('tax').textContent = 'Rp ' + tax.toLocaleString('id-ID');
+            document.getElementById('total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Keranjang masih kosong!');
+                return;
+            }
+            
+            let message = 'Halo Kopi Nusantara, saya ingin memesan:\n\n';
+            cart.forEach(item => {
+                message += `${item.name} x${item.quantity} = Rp ${(item.price * item.quantity).toLocaleString('id-ID')}\n`;
+            });
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+            
+            message += `\nSubtotal: Rp ${subtotal.toLocaleString('id-ID')}`;
+            message += `\nPajak (10%): Rp ${tax.toLocaleString('id-ID')}`;
+            message += `\nTotal: Rp ${total.toLocaleString('id-ID')}`;
+            
+            window.open(`https://wa.me/6281234567890?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 5px;
+                z-index: 2000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Search functionality
+        function searchMenu() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.menu-item');
+            let visibleCount = 0;
+            
+            items.forEach(item => {
+                const name = item.querySelector('h3').textContent.toLowerCase();
+                const desc = item.querySelector('p').textContent.toLowerCase();
+                
+                if (name.includes(searchTerm) || desc.includes(searchTerm)) {
+                    item.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('visibleCount').textContent = visibleCount;
+        }
+
+        // Filter functionality
+        function filterMenu(category) {
+            const items = document.querySelectorAll('.menu-item');
+            const buttons = document.querySelectorAll('.category-btn');
+            let visibleCount = 0;
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            items.forEach(item => {
+                if (category === 'all') {
+                    item.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    if (item.dataset.category === category) {
+                        item.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                }
+            });
+            
+            document.getElementById('visibleCount').textContent = visibleCount;
+        }
+
+        // Sort functionality
+        function sortMenu() {
+            const sortBy = document.getElementById('sort').value;
+            const menuContainer = document.getElementById('menuItems');
+            const items = Array.from(document.querySelectorAll('.menu-item'));
+            
+            switch(sortBy) {
+                case 'price-asc':
+                    items.sort((a, b) => parseInt(a.dataset.price) - parseInt(b.dataset.price));
+                    break;
+                case 'price-desc':
+                    items.sort((a, b) => parseInt(b.dataset.price) - parseInt(a.dataset.price));
+                    break;
+                case 'name-asc':
+                    items.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name));
+                    break;
+                case 'name-desc':
+                    items.sort((a, b) => b.dataset.name.localeCompare(a.dataset.name));
+                    break;
+                default:
+                    items.sort((a, b) => parseInt(a.dataset.id) - parseInt(b.dataset.id));
+            }
+            
+            menuContainer.innerHTML = '';
+            items.forEach(item => menuContainer.appendChild(item));
+        }
+    </script>
+</body>
+</html>
